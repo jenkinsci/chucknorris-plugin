@@ -110,10 +110,16 @@ Two options tune what the step does. Both default to the behaviour above:
 | Failure               | Bad ass                      |
 | Aborted / not built   | Disappointed                 |
 
+The fact matches the mood too: a successful build gets a victory fact ("Chuck Norris writes code that optimizes
+itself."), a failed build a roundhouse fact about broken code and bugs, and other results any fact. Facts are tagged with
+`fact.N.mood=success` or `fact.N.mood=failure` in `FactGenerator.properties`; the tags apply to every language. A
+Pipeline that is still running and has not failed counts as successful, so call `chuckNorris()` in a `post` section to
+match the final result.
+
 ### Custom facts
 
 Administrators can add their own facts, for example team in-jokes, under **Manage Jenkins > Appearance > Chuck Norris**,
-one per line. Builds pick from them as well as the built-in facts, each fact equally likely. Tick
+one per line. Builds pick from them as well as the built-in facts. Custom facts have no mood, so any build can get one. Tick
 **Use only the custom facts** to leave the built-in ones out (while the list is empty, builds still use the built-in
 facts).
 

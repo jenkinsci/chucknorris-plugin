@@ -2,14 +2,20 @@ package hudson.plugins.chucknorris;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import hudson.model.Result;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
+import java.util.ListResourceBundle;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -183,6 +189,120 @@ class FactGeneratorTest {
             assertFalse(fact.isBlank(), fileName + " has an empty fact." + i);
         }
         assertNull(props.getProperty("fact." + EXPECTED_FACT_COUNT), fileName + " has facts beyond fact.count");
+        if (!fileName.equals("FactGenerator.properties")) {
+            for (String key : props.stringPropertyNames()) {
+                assertFalse(key.endsWith(".mood"), fileName + " tags " + key + "; tags belong in the English file");
+            }
+        }
+    }
+
+    /** Every mood tag in the English file names an existing fact and a known mood, so none is silently ignored. */
+    @Test
+    void everyMoodTagIsValid() throws IOException {
+        Properties props = new Properties();
+        try (InputStream in = FactGenerator.class.getResourceAsStream("FactGenerator.properties")) {
+            props.load(in);
+        }
+        Pattern tag = Pattern.compile("fact\\.(\\d+)\\.mood");
+        int tags = 0;
+        for (String key : props.stringPropertyNames()) {
+            Matcher m = tag.matcher(key);
+            if (m.matches()) {
+                tags++;
+                assertTrue(Integer.parseInt(m.group(1)) < EXPECTED_FACT_COUNT, key + " has no fact");
+                assertTrue(
+                        Set.of("success", "failure").contains(props.getProperty(key)),
+                        key + " should be success or failure, not " + props.getProperty(key));
+            } else {
+                assertFalse(key.endsWith(".mood"), key + " is not a fact.N.mood tag");
+            }
+        }
+        assertEquals(
+                tags,
+                FactGenerator.factsFor(Result.SUCCESS).size()
+                        + FactGenerator.factsFor(Result.FAILURE).size(),
+                "every tag is loaded");
+    }
+
+    @Test
+    void successAndFailureHaveTheirOwnFacts() {
+        List<Integer> success = FactGenerator.factsFor(Result.SUCCESS);
+        List<Integer> failure = FactGenerator.factsFor(Result.FAILURE);
+        // Enough facts that New fact can still find a different one.
+        assertTrue(success.size() >= 10, "success facts: " + success);
+        assertTrue(failure.size() >= 10, "failure facts: " + failure);
+        Set<Integer> both = new HashSet<>(success);
+        both.retainAll(failure);
+        assertTrue(both.isEmpty(), "facts tagged with both moods: " + both);
+        assertTrue(success.contains(7), "fact.7 (writes code that optimizes itself) is a success fact");
+        assertTrue(failure.contains(44), "fact.44 (a bug flees screaming) is a failure fact");
+    }
+
+    @Test
+    void aRunningBuildCountsAsSuccessful() {
+        assertEquals(FactGenerator.factsFor(Result.SUCCESS), FactGenerator.factsFor(null));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UNSTABLE", "ABORTED", "NOT_BUILT"})
+    void otherResultsPickAnyFact(String name) {
+        assertEquals(List.of(), FactGenerator.factsFor(Result.fromString(name)));
+    }
+
+    @Test
+    void randomIndexPicksOnlyFactsThatMatchTheResult() {
+        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE, null}) {
+            List<Integer> pool = FactGenerator.factsFor(result);
+            for (int i = 0; i < 1000; i++) {
+                int index = generator.randomIndex(result);
+                assertTrue(pool.contains(index), index + " is not a " + result + " fact");
+            }
+        }
+    }
+
+    @Test
+    void randomIndexForAnUnstableBuildCanPickAnUntaggedFact() {
+        Set<Integer> tagged = new HashSet<>(FactGenerator.factsFor(Result.SUCCESS));
+        tagged.addAll(FactGenerator.factsFor(Result.FAILURE));
+        for (int i = 0; i < 100000; i++) {
+            int index = generator.randomIndex(Result.UNSTABLE);
+            assertTrue(index >= 0 && index < EXPECTED_FACT_COUNT);
+            if (!tagged.contains(index)) {
+                return;
+            }
+        }
+        fail("an unstable build should pick from all the facts");
+    }
+
+    @Test
+    void pickUsesThePool() {
+        assertEquals(8, FactGenerator.pick(List.of(7, 8), EXPECTED_FACT_COUNT, fixed(1)));
+    }
+
+    @Test
+    void pickFallsBackToAllFactsWhenNoFactHasTheMood() {
+        assertEquals(101, FactGenerator.pick(List.of(), EXPECTED_FACT_COUNT, fixed(101)));
+    }
+
+    @Test
+    void taggedFactsReadsTheTagsAndIgnoresUntaggedFacts() {
+        ListResourceBundle bundle = new ListResourceBundle() {
+            @Override
+            protected Object[][] getContents() {
+                return new Object[][] {
+                    {"fact.0", "Zero."},
+                    {"fact.1", "One."},
+                    {"fact.1.mood", "success"},
+                    {"fact.2", "Two."},
+                    {"fact.2.mood", " failure "},
+                    {"fact.3.mood", "success"}
+                };
+            }
+        };
+
+        assertEquals(List.of(1), FactGenerator.taggedFacts(bundle, "success", 3), "fact.3 is beyond the count");
+        assertEquals(List.of(2), FactGenerator.taggedFacts(bundle, "failure", 3));
+        assertEquals(List.of(), FactGenerator.taggedFacts(null, "success", 3), "no facts, no tags");
     }
 
     @Test

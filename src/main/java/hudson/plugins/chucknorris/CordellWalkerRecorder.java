@@ -184,7 +184,7 @@ public class CordellWalkerRecorder extends Recorder implements SimpleBuildStep {
             }
             return customFact;
         }
-        int factIndex = factGenerator.randomIndex();
+        int factIndex = factGenerator.randomIndex(run.getResult());
         run.addAction(new RoundhouseAction(style, factIndex));
         String fact = FactGenerator.getFact(factIndex, Locale.getDefault());
         if (listener != null) {

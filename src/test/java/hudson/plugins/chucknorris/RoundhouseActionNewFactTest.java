@@ -168,7 +168,7 @@ class RoundhouseActionNewFactTest {
         }
 
         @Override
-        public int randomIndex() {
+        public int randomIndex(Result result) {
             return indexes.size() > 1 ? indexes.pop() : indexes.peek();
         }
 
