@@ -1,6 +1,7 @@
 package hudson.plugins.chucknorris;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -20,8 +21,8 @@ import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
- * Builds pick a fact that matches their result: a success fact for a successful build, a failure fact for a failed
- * one.
+ * Builds pick a built-in fact that matches their result: a success fact for a successful build, a failure fact for a
+ * failed one. Custom facts are picked for any result.
  */
 @WithJenkins
 class ResultFactsTest {
@@ -66,6 +67,22 @@ class ResultFactsTest {
         WorkflowRun build = j.buildAndAssertStatus(Result.FAILURE, pipeline("error 'boom'"));
 
         assertFactIn(Result.FAILURE, build);
+    }
+
+    @Test
+    void customFactsAreNotFilteredByTheBuildResult() throws Exception {
+        ChuckNorrisConfiguration config = ChuckNorrisConfiguration.get();
+        config.setCustomFacts("Chuck Norris fixes the build before it breaks.");
+        config.setCustomFactsOnly(true);
+        FreeStyleProject project = j.createFreeStyleProject("p");
+        project.getBuildersList().add(new FailureBuilder());
+        project.getPublishersList().add(new CordellWalkerRecorder());
+
+        FreeStyleBuild build = j.buildAndAssertStatus(Result.FAILURE, project);
+
+        RoundhouseAction action = build.getAction(RoundhouseAction.class);
+        assertEquals("Chuck Norris fixes the build before it breaks.", action.getFact());
+        assertNull(action.getFactIndex(), "a custom fact, not a built-in one");
     }
 
     @Test

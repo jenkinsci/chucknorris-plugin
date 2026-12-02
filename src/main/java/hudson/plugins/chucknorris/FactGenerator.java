@@ -22,12 +22,19 @@
 package hudson.plugins.chucknorris;
 
 import hudson.model.Result;
-import java.util.ArrayList;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
+import java.util.Properties;
 import java.util.Random;
 import java.util.ResourceBundle;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * {@link FactGenerator} provides Chuck Norris facts.
@@ -45,10 +52,18 @@ public class FactGenerator {
 
     private static final int FACT_COUNT;
 
-    /** Indexes of the facts tagged {@code fact.N.mood=success}, picked for successful builds. */
+    /** The file that lists the fact keys picked for successful builds. */
+    static final String SUCCESS_FILE = "FactGenerator.success.properties";
+
+    /** The file that lists the fact keys picked for failed builds. */
+    static final String FAILURE_FILE = "FactGenerator.failure.properties";
+
+    private static final Pattern FACT_KEY = Pattern.compile("fact\\.(\\d{1,9})");
+
+    /** Indexes of the facts listed in {@link #SUCCESS_FILE}, picked for successful builds. */
     private static final List<Integer> SUCCESS_FACTS;
 
-    /** Indexes of the facts tagged {@code fact.N.mood=failure}, picked for failed builds. */
+    /** Indexes of the facts listed in {@link #FAILURE_FILE}, picked for failed builds. */
     private static final List<Integer> FAILURE_FACTS;
 
     static {
@@ -61,35 +76,44 @@ public class FactGenerator {
             count = 1;
         }
         FACT_COUNT = count;
-        ResourceBundle base;
-        try {
-            // The mood tags live in the base file only: a fact index means the same fact in every language.
-            base = ResourceBundle.getBundle(
-                    BUNDLE_NAME,
-                    Locale.ROOT,
-                    FactGenerator.class.getClassLoader(),
-                    ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT));
-        } catch (MissingResourceException e) {
-            base = null;
-        }
-        SUCCESS_FACTS = taggedFacts(base, "success", FACT_COUNT);
-        FAILURE_FACTS = taggedFacts(base, "failure", FACT_COUNT);
+        SUCCESS_FACTS = listedFacts(SUCCESS_FILE, FACT_COUNT);
+        FAILURE_FACTS = listedFacts(FAILURE_FILE, FACT_COUNT);
     }
 
     /**
-     * Lists the indexes of the facts tagged with the given mood.
-     * @param bundle the facts, or null if they cannot be loaded
-     * @param mood the mood, e.g. {@code success}
+     * Reads the fact keys listed in a file next to the facts. The keys are the same in every language.
+     * @param fileName the file name, e.g. {@link #SUCCESS_FILE}
+     * @param factCount the number of facts
+     * @return the indexes, in order, or an empty list if the file is missing or cannot be read
+     */
+    static List<Integer> listedFacts(String fileName, int factCount) {
+        try (InputStream in = FactGenerator.class.getResourceAsStream(fileName)) {
+            if (in == null) {
+                return List.of();
+            }
+            Properties keys = new Properties();
+            keys.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            return listedFacts(keys, factCount);
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    /**
+     * Lists the indexes of the fact keys ({@code fact.N}) in a set of properties, ignoring other keys and facts
+     * beyond the count.
+     * @param keys the properties whose keys name facts
      * @param factCount the number of facts
      * @return the indexes, in order
      */
-    static List<Integer> taggedFacts(ResourceBundle bundle, String mood, int factCount) {
-        List<Integer> indexes = new ArrayList<>();
-        if (bundle != null) {
-            for (int i = 0; i < factCount; i++) {
-                String key = "fact." + i + ".mood";
-                if (bundle.containsKey(key) && mood.equals(bundle.getString(key).trim())) {
-                    indexes.add(i);
+    static List<Integer> listedFacts(Properties keys, int factCount) {
+        TreeSet<Integer> indexes = new TreeSet<>();
+        for (String key : keys.stringPropertyNames()) {
+            Matcher m = FACT_KEY.matcher(key);
+            if (m.matches()) {
+                int index = Integer.parseInt(m.group(1));
+                if (index < factCount) {
+                    indexes.add(index);
                 }
             }
         }
@@ -128,7 +152,8 @@ public class FactGenerator {
     }
 
     /**
-     * Picks a fact index from the pool, or from all the facts when the pool is empty (no fact has the mood).
+     * Picks a fact index from the pool, or from all the facts when the pool is empty (no fact is listed for the
+     * result).
      * @param pool the fact indexes to pick from
      * @param factCount the number of facts
      * @param random the random number generator
