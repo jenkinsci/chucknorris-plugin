@@ -2,14 +2,19 @@ package hudson.plugins.chucknorris;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import hudson.model.Result;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -183,6 +188,141 @@ class FactGeneratorTest {
             assertFalse(fact.isBlank(), fileName + " has an empty fact." + i);
         }
         assertNull(props.getProperty("fact." + EXPECTED_FACT_COUNT), fileName + " has facts beyond fact.count");
+        for (String key : props.stringPropertyNames()) {
+            assertFalse(
+                    key.endsWith(".mood"),
+                    fileName + " tags " + key + "; facts for a result are listed in " + FactGenerator.SUCCESS_FILE
+                            + " and " + FactGenerator.FAILURE_FILE);
+        }
+    }
+
+    /**
+     * Every line of a result file is an existing fact key, under a comment with the fact's English text, and every
+     * key is loaded.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {FactGenerator.SUCCESS_FILE, FactGenerator.FAILURE_FILE})
+    void everyListedFactExists(String fileName) throws IOException {
+        Properties english = new Properties();
+        try (InputStream in = FactGenerator.class.getResourceAsStream("FactGenerator.properties")) {
+            english.load(in);
+        }
+        List<String> lines;
+        try (InputStream in = FactGenerator.class.getResourceAsStream(fileName)) {
+            assertNotNull(in, fileName + " should exist");
+            lines = new String(in.readAllBytes(), StandardCharsets.US_ASCII)
+                    .lines()
+                    .toList();
+        }
+        Pattern key = Pattern.compile("fact\\.(\\d+)");
+        Set<Integer> listed = new HashSet<>();
+        String previous = "";
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
+                Matcher m = key.matcher(trimmed);
+                assertTrue(m.matches(), fileName + ": " + trimmed + " is not a fact key");
+                int index = Integer.parseInt(m.group(1));
+                assertTrue(index < EXPECTED_FACT_COUNT, fileName + ": " + trimmed + " has no fact");
+                assertEquals("# " + english.getProperty(trimmed), previous, fileName + ": comment above " + trimmed);
+                assertTrue(listed.add(index), fileName + " lists " + trimmed + " twice");
+            }
+            previous = trimmed;
+        }
+        assertEquals(
+                listed.stream().sorted().toList(),
+                FactGenerator.listedFacts(fileName, EXPECTED_FACT_COUNT),
+                "every key is loaded");
+    }
+
+    @Test
+    void successAndFailureHaveTheirOwnFacts() {
+        List<Integer> success = FactGenerator.factsFor(Result.SUCCESS);
+        List<Integer> failure = FactGenerator.factsFor(Result.FAILURE);
+        // Enough facts that New fact can still find a different one.
+        assertTrue(success.size() >= 10, "success facts: " + success);
+        assertTrue(failure.size() >= 10, "failure facts: " + failure);
+        Set<Integer> both = new HashSet<>(success);
+        both.retainAll(failure);
+        assertTrue(both.isEmpty(), "facts listed for both results: " + both);
+        assertTrue(success.contains(7), "fact.7 (writes code that optimizes itself) is a success fact");
+        assertTrue(failure.contains(44), "fact.44 (a bug flees screaming) is a failure fact");
+    }
+
+    @Test
+    void successAndFailureUseTheirOwnFiles() {
+        assertEquals(
+                FactGenerator.listedFacts(FactGenerator.SUCCESS_FILE, EXPECTED_FACT_COUNT),
+                FactGenerator.factsFor(Result.SUCCESS));
+        assertEquals(
+                FactGenerator.listedFacts(FactGenerator.FAILURE_FILE, EXPECTED_FACT_COUNT),
+                FactGenerator.factsFor(Result.FAILURE));
+    }
+
+    @Test
+    void aRunningBuildCountsAsSuccessful() {
+        assertEquals(FactGenerator.factsFor(Result.SUCCESS), FactGenerator.factsFor(null));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UNSTABLE", "ABORTED", "NOT_BUILT"})
+    void otherResultsPickAnyFact(String name) {
+        assertEquals(List.of(), FactGenerator.factsFor(Result.fromString(name)));
+    }
+
+    @Test
+    void randomIndexPicksOnlyFactsThatMatchTheResult() {
+        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE, null}) {
+            List<Integer> pool = FactGenerator.factsFor(result);
+            for (int i = 0; i < 1000; i++) {
+                int index = generator.randomIndex(result);
+                assertTrue(pool.contains(index), index + " is not a " + result + " fact");
+            }
+        }
+    }
+
+    @Test
+    void randomIndexForAnUnstableBuildCanPickAnUnlistedFact() {
+        Set<Integer> listed = new HashSet<>(FactGenerator.factsFor(Result.SUCCESS));
+        listed.addAll(FactGenerator.factsFor(Result.FAILURE));
+        for (int i = 0; i < 100000; i++) {
+            int index = generator.randomIndex(Result.UNSTABLE);
+            assertTrue(index >= 0 && index < EXPECTED_FACT_COUNT);
+            if (!listed.contains(index)) {
+                return;
+            }
+        }
+        fail("an unstable build should pick from all the facts");
+    }
+
+    @Test
+    void pickUsesThePool() {
+        assertEquals(8, FactGenerator.pick(List.of(7, 8), EXPECTED_FACT_COUNT, fixed(1)));
+    }
+
+    @Test
+    void pickFallsBackToAllFactsWhenNoFactHasTheMood() {
+        assertEquals(101, FactGenerator.pick(List.of(), EXPECTED_FACT_COUNT, fixed(101)));
+    }
+
+    @Test
+    void listedFactsReadsFactKeysInOrderAndIgnoresOtherKeys() {
+        Properties keys = new Properties();
+        keys.setProperty("fact.2", "");
+        keys.setProperty("fact.0", "");
+        keys.setProperty("fact.3", "");
+        keys.setProperty("fact.99999999999", "");
+        keys.setProperty("fact.1.mood", "success");
+        keys.setProperty("fact.x", "");
+        keys.setProperty("count", "");
+
+        assertEquals(List.of(0, 2), FactGenerator.listedFacts(keys, 3), "fact.3 and beyond are not facts");
+        assertEquals(List.of(), FactGenerator.listedFacts(new Properties(), 3));
+    }
+
+    @Test
+    void listedFactsOfAMissingFileIsEmpty() {
+        assertEquals(List.of(), FactGenerator.listedFacts("FactGenerator.missing.properties", EXPECTED_FACT_COUNT));
     }
 
     @Test

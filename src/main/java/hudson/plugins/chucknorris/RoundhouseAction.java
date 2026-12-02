@@ -282,21 +282,24 @@ public final class RoundhouseAction implements RunAction2, LastBuildAction {
     }
 
     /**
-     * Replaces the fact with another one picked as {@link CordellWalkerRecorder} picks it (custom facts included),
-     * drawing again a few times if it gets the fact the build already shows.
+     * Replaces the fact with another one picked as {@link CordellWalkerRecorder} picks it (custom facts included, and
+     * built-in facts that match the build result), drawing again a few times if it gets the fact the build already
+     * shows.
      * @param factGenerator the generator to pick from
      * @param config the custom facts, or null if there is no Jenkins instance
      */
     void pickNewFact(FactGenerator factGenerator, ChuckNorrisConfiguration config) {
         Integer oldIndex = mFactIndex;
         String oldFact = oldIndex == null ? (mFact != null ? mFact : fact) : null;
+        // Not attached to a build: any built-in fact.
+        Result result = mRun == null ? Result.NOT_BUILT : mRun.getResult();
         Integer index = null;
         String customFact = null;
         for (int draw = 0; draw < NEW_FACT_DRAWS; draw++) {
             customFact = config == null
                     ? null
                     : factGenerator.randomCustomFact(config.getCustomFactList(), config.isCustomFactsOnly());
-            index = customFact == null ? factGenerator.randomIndex() : null;
+            index = customFact == null ? factGenerator.randomIndex(result) : null;
             boolean same = index != null ? index.equals(oldIndex) : Objects.equals(customFact, oldFact);
             if (!same) {
                 break;

@@ -1,9 +1,11 @@
 package hudson.plugins.chucknorris;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import hudson.Launcher;
@@ -37,7 +39,7 @@ class CordellWalkerRecorderTest {
         mockBuild = mock(AbstractBuild.class);
         actionCaptor = ArgumentCaptor.forClass(RoundhouseAction.class);
         doNothing().when(mockBuild).addAction(actionCaptor.capture());
-        when(mockGenerator.randomIndex()).thenReturn(5);
+        when(mockGenerator.randomIndex(any())).thenReturn(5);
     }
 
     @Test
@@ -53,6 +55,17 @@ class CordellWalkerRecorderTest {
         assertEquals(Style.BAD_ASS, action.getStyle());
         assertEquals(Integer.valueOf(5), action.getFactIndex());
         assertNotNull(action.getFact());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"SUCCESS", "UNSTABLE", "FAILURE", "ABORTED", "NOT_BUILT"})
+    void testPerformPicksAFactForTheBuildResult(String name) {
+        Result result = Result.fromString(name);
+        when(mockBuild.getResult()).thenReturn(result);
+
+        recorder.perform(mockBuild, null);
+
+        verify(mockGenerator).randomIndex(result);
     }
 
     @Test

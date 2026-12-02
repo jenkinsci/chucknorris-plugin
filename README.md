@@ -110,10 +110,27 @@ Two options tune what the step does. Both default to the behaviour above:
 | Failure               | Bad ass                      |
 | Aborted / not built   | Disappointed                 |
 
+The built-in fact matches the mood too: a successful build gets a victory fact ("Chuck Norris writes code that
+optimizes itself."), a failed build a roundhouse fact about broken code and bugs, and other results (unstable, aborted,
+not built) any fact. A Pipeline that is still running and has not failed counts as successful, so call `chuckNorris()` in
+a `post` section to match the final result.
+
+The facts for each result are listed by key, one per line, in `FactGenerator.success.properties` and
+`FactGenerator.failure.properties`, next to `FactGenerator.properties`:
+
+```properties
+# Chuck Norris writes code that optimizes itself.
+fact.7
+```
+
+A key means the same fact in every language, so the translations need no change. To add a fact to a result, add its key
+to that file. If a file is missing or lists no facts, builds with that result pick from all the facts.
+
 ### Custom facts
 
 Administrators can add their own facts, for example team in-jokes, under **Manage Jenkins > Appearance > Chuck Norris**,
-one per line. Builds pick from them as well as the built-in facts, each fact equally likely. Tick
+one per line. Builds pick from them as well as the built-in facts. Custom facts are not filtered by the build result:
+any build can get one, whatever its result. Tick
 **Use only the custom facts** to leave the built-in ones out (while the list is empty, builds still use the built-in
 facts).
 

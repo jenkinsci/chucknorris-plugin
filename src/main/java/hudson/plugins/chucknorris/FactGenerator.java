@@ -21,11 +21,20 @@
  */
 package hudson.plugins.chucknorris;
 
+import hudson.model.Result;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
+import java.util.Properties;
 import java.util.Random;
 import java.util.ResourceBundle;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * {@link FactGenerator} provides Chuck Norris facts.
@@ -43,6 +52,20 @@ public class FactGenerator {
 
     private static final int FACT_COUNT;
 
+    /** The file that lists the fact keys picked for successful builds. */
+    static final String SUCCESS_FILE = "FactGenerator.success.properties";
+
+    /** The file that lists the fact keys picked for failed builds. */
+    static final String FAILURE_FILE = "FactGenerator.failure.properties";
+
+    private static final Pattern FACT_KEY = Pattern.compile("fact\\.(\\d{1,9})");
+
+    /** Indexes of the facts listed in {@link #SUCCESS_FILE}, picked for successful builds. */
+    private static final List<Integer> SUCCESS_FACTS;
+
+    /** Indexes of the facts listed in {@link #FAILURE_FILE}, picked for failed builds. */
+    private static final List<Integer> FAILURE_FACTS;
+
     static {
         int count;
         try {
@@ -53,14 +76,91 @@ public class FactGenerator {
             count = 1;
         }
         FACT_COUNT = count;
+        SUCCESS_FACTS = listedFacts(SUCCESS_FILE, FACT_COUNT);
+        FAILURE_FACTS = listedFacts(FAILURE_FILE, FACT_COUNT);
     }
 
     /**
-     * Retrieves a random fact index.
+     * Reads the fact keys listed in a file next to the facts. The keys are the same in every language.
+     * @param fileName the file name, e.g. {@link #SUCCESS_FILE}
+     * @param factCount the number of facts
+     * @return the indexes, in order, or an empty list if the file is missing or cannot be read
+     */
+    static List<Integer> listedFacts(String fileName, int factCount) {
+        try (InputStream in = FactGenerator.class.getResourceAsStream(fileName)) {
+            if (in == null) {
+                return List.of();
+            }
+            Properties keys = new Properties();
+            keys.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            return listedFacts(keys, factCount);
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    /**
+     * Lists the indexes of the fact keys ({@code fact.N}) in a set of properties, ignoring other keys and facts
+     * beyond the count.
+     * @param keys the properties whose keys name facts
+     * @param factCount the number of facts
+     * @return the indexes, in order
+     */
+    static List<Integer> listedFacts(Properties keys, int factCount) {
+        TreeSet<Integer> indexes = new TreeSet<>();
+        for (String key : keys.stringPropertyNames()) {
+            Matcher m = FACT_KEY.matcher(key);
+            if (m.matches()) {
+                int index = Integer.parseInt(m.group(1));
+                if (index < factCount) {
+                    indexes.add(index);
+                }
+            }
+        }
+        return List.copyOf(indexes);
+    }
+
+    /**
+     * Retrieves a random fact index, from all the facts.
      * @return a random index into the facts list
      */
     public int randomIndex() {
         return RANDOM.nextInt(FACT_COUNT);
+    }
+
+    /**
+     * Retrieves a random fact index that matches the build result: a success fact for a successful build, a failure
+     * fact for a failed one, and any fact for other results. A build that is still running and has not failed yet
+     * ({@code null} result) counts as successful, as it does for Chuck's image.
+     * @param result the build result, or null while the build is running
+     * @return a random index into the facts list
+     */
+    public int randomIndex(Result result) {
+        return pick(factsFor(result), FACT_COUNT, RANDOM);
+    }
+
+    /**
+     * Gets the indexes of the facts that match a build result.
+     * @param result the build result, or null while the build is running
+     * @return the indexes, or an empty list if any fact matches
+     */
+    static List<Integer> factsFor(Result result) {
+        if (result == null || Result.SUCCESS.equals(result)) {
+            return SUCCESS_FACTS;
+        }
+        return Result.FAILURE.equals(result) ? FAILURE_FACTS : List.of();
+    }
+
+    /**
+     * Picks a fact index from the pool, or from all the facts when the pool is empty (no fact is listed for the
+     * result).
+     * @param pool the fact indexes to pick from
+     * @param factCount the number of facts
+     * @param random the random number generator
+     * @return the fact index
+     */
+    static int pick(List<Integer> pool, int factCount, Random random) {
+        return pool.isEmpty() ? random.nextInt(factCount) : pool.get(random.nextInt(pool.size()));
     }
 
     /**
