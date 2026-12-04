@@ -1,6 +1,15 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
     <f:section title="${%Chuck Norris}">
+        <f:entry field="enableForAllJobs">
+            <f:checkbox title="${%Enable for all jobs}"/>
+        </f:entry>
+        <f:entry title="${%Image size}" field="imageSize">
+            <f:enum>${it.displayName}</f:enum>
+        </f:entry>
+        <f:entry field="factOnly">
+            <f:checkbox title="${%Fact only, without the image}"/>
+        </f:entry>
         <f:entry title="${%Custom facts}" field="customFacts">
             <f:textarea/>
         </f:entry>

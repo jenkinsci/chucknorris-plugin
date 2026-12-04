@@ -23,6 +23,7 @@ Why not you?
 - [Usage](#usage)
   - [Freestyle / Maven Jobs](#freestyle--maven-jobs)
   - [Pipeline Jobs](#pipeline-jobs)
+  - [Global settings](#global-settings)
   - [Custom facts](#custom-facts)
   - [New fact](#new-fact)
   - [REST API](#rest-api)
@@ -125,6 +126,28 @@ fact.7
 
 A key means the same fact in every language, so the translations need no change. To add a fact to a result, add its key
 to that file. If a file is missing or lists no facts, builds with that result pick from all the facts.
+
+### Global settings
+
+Under **Manage Jenkins > Appearance > Chuck Norris**, administrators can change Chuck for the whole controller:
+
+| Setting | Default | Effect |
+|---|---|---|
+| **Enable for all jobs** | off | Every build of every job gets a fact, without the post-build action or the step. The fact matches the build result and is printed at the end of the build log. Builds that already got a fact from the post-build action or the step keep it, with the step's options. |
+| **Image size** | Medium | How tall Chuck's image is on the build page and the job page: Small (up to 160px), Medium (up to 268px) or Large (up to 400px). |
+| **Fact only, without the image** | off | The build page and the job page show only the fact, never the image, even for a step called with `showImage: true`. |
+
+Image size and fact only are read when a page is shown, so they apply to older builds too.
+
+With [Configuration as Code](https://plugins.jenkins.io/configuration-as-code/):
+
+```yaml
+appearance:
+  chuckNorris:
+    enableForAllJobs: true
+    imageSize: SMALL
+    factOnly: false
+```
 
 ### Custom facts
 

@@ -8,7 +8,7 @@
     <link rel="stylesheet" type="text/css" href="${resURL}/plugin/chucknorris/css/chucknorris.css"/>
     <j:if test="${it.showImage}">
         <div class="chuck-job-image">
-            <img class="chuck-image ${it.style.cssClass}" src="${resURL}/plugin/chucknorris/images/${it.style.imageFile}" alt=""/>
+            <img class="chuck-image ${it.imageSize.cssClass} ${it.style.cssClass}" src="${resURL}/plugin/chucknorris/images/${it.style.imageFile}" alt=""/>
         </div>
     </j:if>
 </j:jelly>
