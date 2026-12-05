@@ -14,7 +14,7 @@
         <td/>
         <td>
             <div class="chuck-build-image">
-                <img class="chuck-image ${it.style.cssClass}" src="${resURL}/plugin/chucknorris/images/${it.style.imageFile}" alt=""/>
+                <img class="chuck-image ${it.imageSize.cssClass} ${it.style.cssClass}" src="${resURL}/plugin/chucknorris/images/${it.style.imageFile}" alt=""/>
             </div>
         </td>
     </tr>

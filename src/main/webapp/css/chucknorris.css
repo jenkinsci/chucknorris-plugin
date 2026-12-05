@@ -9,9 +9,23 @@
  * To swap in new artwork, replace the files under src/main/webapp/images/.
  * Images of any resolution are scaled down to --chuck-image-height, so
  * high-resolution art is fine.
+ *
+ * The image also carries a size class (from ImageSize#getCssClass), set under
+ * Manage Jenkins > Appearance > Chuck Norris. Medium is the default height
+ * below; small and large change it for the whole page, so the clearance that
+ * the build page derives from it changes too.
  */
 :root {
   --chuck-image-height: min(268px, 40vh);
+}
+
+:root:has(.chuck-image--small) {
+  --chuck-image-height: min(160px, 30vh);
+}
+
+/* The artwork is 400px high, so large does not scale it up. */
+:root:has(.chuck-image--large) {
+  --chuck-image-height: min(400px, 60vh);
 }
 
 .chuck-image {
@@ -129,9 +143,10 @@
   }
 }
 
-/* On narrow screens keep the image, but smaller. */
+/* On narrow screens keep the image, but smaller, whatever the size setting. */
 @media (max-width: 768px) {
-  :root {
+  :root,
+  :root:has(.chuck-image) {
     --chuck-image-height: min(120px, 25vh);
   }
 }

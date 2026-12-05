@@ -1,0 +1,5 @@
+appearance:
+  chuckNorris:
+    enableForAllJobs: true
+    imageSize: LARGE
+    factOnly: true

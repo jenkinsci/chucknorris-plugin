@@ -14,8 +14,9 @@ import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundSetter;
 
 /**
- * Facts that administrators add on top of the built-in ones, on the Manage Jenkins &gt; Appearance page or through
- * Configuration as Code ({@code appearance: chuckNorris:}).
+ * Controller-wide Chuck Norris settings, on the Manage Jenkins &gt; Appearance page or through Configuration as Code
+ * ({@code appearance: chuckNorris:}): facts that administrators add on top of the built-in ones, whether every job
+ * shows a fact, and how Chuck's image is shown.
  */
 @Extension
 @Symbol("chuckNorris")
@@ -26,6 +27,15 @@ public final class ChuckNorrisConfiguration extends GlobalConfiguration {
 
     /** Whether builds pick only from the custom facts. */
     private boolean customFactsOnly;
+
+    /** Whether every build gets a fact, without the post-build action or the step. */
+    private boolean enableForAllJobs;
+
+    /** How tall Chuck's image is. Null in configurations saved before this setting existed, read as medium. */
+    private ImageSize imageSize;
+
+    /** Whether the build page and the job page show only the fact, never Chuck's image. */
+    private boolean factOnly;
 
     public ChuckNorrisConfiguration() {
         load();
@@ -90,6 +100,62 @@ public final class ChuckNorrisConfiguration extends GlobalConfiguration {
     @DataBoundSetter
     public void setCustomFactsOnly(boolean customFactsOnly) {
         this.customFactsOnly = customFactsOnly;
+        save();
+    }
+
+    /**
+     * Whether every build gets a fact, as if the job had the post-build action or called the step. Builds that already
+     * got a fact from either keep it.
+     * @return true to show Chuck on every build
+     */
+    public boolean isEnableForAllJobs() {
+        return enableForAllJobs;
+    }
+
+    /**
+     * Sets whether every build gets a fact.
+     * @param enableForAllJobs true to show Chuck on every build
+     */
+    @DataBoundSetter
+    public void setEnableForAllJobs(boolean enableForAllJobs) {
+        this.enableForAllJobs = enableForAllJobs;
+        save();
+    }
+
+    /**
+     * Gets how tall Chuck's image is on the build page and the job page.
+     * @return the image size, medium unless set
+     */
+    public ImageSize getImageSize() {
+        return imageSize == null ? ImageSize.MEDIUM : imageSize;
+    }
+
+    /**
+     * Sets how tall Chuck's image is on the build page and the job page.
+     * @param imageSize the image size, or null for medium
+     */
+    @DataBoundSetter
+    public void setImageSize(ImageSize imageSize) {
+        this.imageSize = imageSize;
+        save();
+    }
+
+    /**
+     * Whether the build page and the job page show only the fact, never Chuck's image. Applies to every build,
+     * including builds that ran before it was set.
+     * @return true to hide the image
+     */
+    public boolean isFactOnly() {
+        return factOnly;
+    }
+
+    /**
+     * Sets whether the build page and the job page show only the fact.
+     * @param factOnly true to hide the image
+     */
+    @DataBoundSetter
+    public void setFactOnly(boolean factOnly) {
+        this.factOnly = factOnly;
         save();
     }
 

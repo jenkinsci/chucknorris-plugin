@@ -173,10 +173,26 @@ public final class RoundhouseAction implements RunAction2, LastBuildAction {
     /**
      * Whether the build page and the job page show Chuck's image next to the fact. Used by {@code summary.jelly} and
      * {@code jobMain.jelly}.
-     * @return false if the step was called with {@code showImage: false}
+     * @return false if the step was called with {@code showImage: false}, or if <em>Fact only</em> is set under
+     *     Manage Jenkins &gt; Appearance &gt; Chuck Norris
      */
     public boolean isShowImage() {
-        return !mHideImage;
+        if (mHideImage) {
+            return false;
+        }
+        ChuckNorrisConfiguration config = ChuckNorrisConfiguration.getOrNull();
+        return config == null || !config.isFactOnly();
+    }
+
+    /**
+     * Gets how tall Chuck's image is, from Manage Jenkins &gt; Appearance &gt; Chuck Norris. Used by
+     * {@code summary.jelly} and {@code jobMain.jelly}.
+     * @return the image size, medium outside a running Jenkins
+     */
+    @Restricted(NoExternalUse.class)
+    public ImageSize getImageSize() {
+        ChuckNorrisConfiguration config = ChuckNorrisConfiguration.getOrNull();
+        return config == null ? ImageSize.MEDIUM : config.getImageSize();
     }
 
     /**
