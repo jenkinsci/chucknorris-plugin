@@ -255,7 +255,7 @@ class FactGeneratorTest {
     void successAndFailureHaveTheirOwnFacts() {
         List<Integer> success = FactGenerator.factsFor(Result.SUCCESS);
         List<Integer> failure = FactGenerator.factsFor(Result.FAILURE);
-        // Enough facts that New fact can still find a different one.
+        // Enough facts that builds of either result get some variety.
         assertTrue(success.size() >= 10, "success facts: " + success);
         assertTrue(failure.size() >= 10, "failure facts: " + failure);
         Set<Integer> both = new HashSet<>(success);
