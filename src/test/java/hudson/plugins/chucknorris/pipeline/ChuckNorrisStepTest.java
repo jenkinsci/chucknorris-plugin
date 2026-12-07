@@ -210,7 +210,7 @@ class ChuckNorrisStepTest {
 
     /** Every translated locale must translate all of the pipeline step's text. */
     @ParameterizedTest
-    @ValueSource(strings = {"de", "es", "fr", "it", "ja", "nl", "pt-BR", "ru", "zh-CN", "zh-TW"})
+    @ValueSource(strings = {"de", "es", "fr", "it", "ja", "nl", "pt", "pt-PT", "pt-BR", "ru", "zh-CN", "zh-TW"})
     void everyLocaleTranslatesStepText(String tag) {
         Locale locale = Locale.forLanguageTag(tag);
         assertNotEquals(

@@ -73,6 +73,21 @@ class FactGeneratorTest {
     }
 
     @Test
+    void testGetFactReturnsEuropeanPortuguese() {
+        String englishFact = FactGenerator.getFact(0, Locale.ENGLISH);
+        String europeanFact = FactGenerator.getFact(0, Locale.forLanguageTag("pt-PT"));
+        assertNotEquals(englishFact, europeanFact, "European Portuguese fact should differ from English");
+        assertEquals(
+                europeanFact,
+                FactGenerator.getFact(0, Locale.forLanguageTag("pt")),
+                "pt and pt-PT should both use the European Portuguese facts");
+        assertNotEquals(
+                europeanFact,
+                FactGenerator.getFact(0, Locale.forLanguageTag("pt-BR")),
+                "pt-BR should keep its own Brazilian Portuguese facts");
+    }
+
+    @Test
     void testGetFactReturnsChinese() {
         String englishFact = FactGenerator.getFact(0, Locale.ENGLISH);
         String chineseFact = FactGenerator.getFact(0, Locale.SIMPLIFIED_CHINESE);
@@ -128,7 +143,7 @@ class FactGeneratorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"de", "it", "pt-BR", "ru", "zh-CN", "zh-TW", "es", "ja", "fr", "nl"})
+    @ValueSource(strings = {"de", "it", "pt", "pt-PT", "pt-BR", "ru", "zh-CN", "zh-TW", "es", "ja", "fr", "nl"})
     void testMissingFactFallsBackToLocalizedFallback(String languageTag) {
         Locale locale = Locale.forLanguageTag(languageTag);
         String fallback = FactGenerator.getFact(999, locale);
@@ -160,6 +175,7 @@ class FactGeneratorTest {
                 "FactGenerator.properties",
                 "FactGenerator_de.properties",
                 "FactGenerator_it.properties",
+                "FactGenerator_pt.properties",
                 "FactGenerator_pt_BR.properties",
                 "FactGenerator_zh_CN.properties",
                 "FactGenerator_zh_TW.properties",

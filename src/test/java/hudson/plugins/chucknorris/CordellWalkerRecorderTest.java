@@ -113,7 +113,7 @@ class CordellWalkerRecorderTest {
      * name, or the build log falls back to the English "You know what?".
      */
     @ParameterizedTest
-    @ValueSource(strings = {"de", "es", "fr", "it", "ja", "nl", "pt-BR", "ru", "zh-CN", "zh-TW"})
+    @ValueSource(strings = {"de", "es", "fr", "it", "ja", "nl", "pt", "pt-PT", "pt-BR", "ru", "zh-CN", "zh-TW"})
     void testEveryLocaleTranslatesLogLineAndActionName(String tag) {
         Locale locale = Locale.forLanguageTag(tag);
         assertNotEquals(
