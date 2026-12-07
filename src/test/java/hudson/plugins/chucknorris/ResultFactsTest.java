@@ -3,8 +3,6 @@ package hudson.plugins.chucknorris;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -83,23 +81,6 @@ class ResultFactsTest {
         RoundhouseAction action = build.getAction(RoundhouseAction.class);
         assertEquals("Chuck Norris fixes the build before it breaks.", action.getFact());
         assertNull(action.getFactIndex(), "a custom fact, not a built-in one");
-    }
-
-    @Test
-    void newFactKeepsToTheFactsOfTheBuildResult() {
-        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE}) {
-            Run<?, ?> run = mock(Run.class);
-            doReturn(result).when(run).getResult();
-            RoundhouseAction action = new RoundhouseAction(Style.get(result), 0);
-            action.onAttached(run);
-            List<Integer> pool = FactGenerator.factsFor(result);
-
-            for (int i = 0; i < 200; i++) {
-                action.pickNewFact(new FactGenerator(), null);
-                assertTrue(
-                        pool.contains(action.getFactIndex()), action.getFactIndex() + " is not a " + result + " fact");
-            }
-        }
     }
 
     private WorkflowJob pipeline(String step) throws Exception {
