@@ -230,6 +230,7 @@ Facts are displayed in the user's browser locale when available. Supported langu
 - Italian
 - German
 - Brazilian
+- European Portuguese
 - Russian
 - Dutch
 - Simplified Chinese
