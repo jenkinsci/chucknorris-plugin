@@ -21,6 +21,7 @@
  */
 package hudson.plugins.chucknorris;
 
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.model.Action;
 import hudson.model.Result;
@@ -213,17 +214,28 @@ public final class RoundhouseAction implements RunAction2, LastBuildAction {
     @Exported(visibility = 2)
     public String getFact() {
         if (mFactIndex != null) {
-            Locale locale = Locale.getDefault();
-            StaplerRequest2 req = Stapler.getCurrentRequest2();
-            if (req != null) {
-                locale = req.getLocale();
-            }
-            return FactGenerator.getFact(mFactIndex, locale);
+            return FactGenerator.getFact(mFactIndex, viewerLocale());
         }
         if (mFact != null) {
             return mFact;
         }
         return fact;
+    }
+
+    /**
+     * Gets Chuck's comment on the streak that ends with this build, such as "10 green builds in a row. Chuck
+     * approves.", in the viewer's language.
+     * @return the message, or null when there is no streak worth a comment
+     */
+    @CheckForNull
+    public String getStreak() {
+        return mRun == null ? null : Streak.describe(mRun, viewerLocale());
+    }
+
+    /** The language of the person viewing the page, or the default locale outside a request. */
+    private static Locale viewerLocale() {
+        StaplerRequest2 req = Stapler.getCurrentRequest2();
+        return req != null ? req.getLocale() : Locale.getDefault();
     }
 
     /**

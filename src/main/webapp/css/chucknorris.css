@@ -144,3 +144,10 @@
     --chuck-image-height: min(120px, 25vh);
   }
 }
+
+/* Chuck's comment on the build streak, under the fact. */
+.chuck-streak {
+  margin-top: 0.25rem;
+  color: var(--text-color-secondary);
+  font-style: italic;
+}
