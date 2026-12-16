@@ -1,0 +1,7 @@
+jenkins:
+  views:
+    - list:
+        name: "chuck"
+        columns:
+          - "jobName"
+          - "chuckNorris"

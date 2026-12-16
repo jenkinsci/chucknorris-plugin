@@ -145,6 +145,13 @@
   }
 }
 
+/* List view column: a small picture of Chuck's mood per job. */
+.chuck-column-image {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
 /* Chuck's comment on the build streak, under the fact. */
 .chuck-streak {
   margin-top: 0.25rem;

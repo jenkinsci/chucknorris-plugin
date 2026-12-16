@@ -3,6 +3,7 @@ package hudson.plugins.chucknorris;
 import static io.jenkins.plugins.casc.misc.Util.toYamlString;
 import static org.junit.jupiter.api.Assertions.*;
 
+import hudson.model.ListView;
 import io.jenkins.plugins.casc.ConfigurationContext;
 import io.jenkins.plugins.casc.ConfiguratorRegistry;
 import io.jenkins.plugins.casc.impl.configurators.GlobalConfigurationCategoryConfigurator;
@@ -20,6 +21,15 @@ import org.junit.jupiter.api.Test;
  */
 @WithJenkinsConfiguredWithCode
 class ChuckNorrisConfigurationCascTest {
+
+    @Test
+    @ConfiguredWithCode("configuration-as-code-column.yml")
+    void listViewColumnComesFromConfigurationAsCode(JenkinsConfiguredWithCodeRule j) {
+        ListView view = (ListView) j.jenkins.getView("chuck");
+
+        assertNotNull(view);
+        assertTrue(view.getColumns().stream().anyMatch(ChuckNorrisColumn.class::isInstance));
+    }
 
     @Test
     @ConfiguredWithCode("configuration-as-code.yml")
