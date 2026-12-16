@@ -82,6 +82,12 @@
   </dependencyManagement>
 
   <dependencies>
+    <dependency>
+      <!-- @Whitelisted on the step's return type. Optional: only Pipeline uses it, and Pipeline brings it. -->
+      <groupId>org.jenkins-ci.plugins</groupId>
+      <artifactId>script-security</artifactId>
+      <optional>true</optional>
+    </dependency>
     <!-- Application dependencies -->
     <dependency>
       <groupId>org.jenkins-ci.plugins.workflow</groupId>
