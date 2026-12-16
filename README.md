@@ -87,12 +87,24 @@ The step prints the fact to the build log and returns it, so you can reuse it el
 post {
     always {
         script {
-            def fact = chuckNorris()
-            echo "Today's wisdom: ${fact}"
+            def chuck = chuckNorris()
+            echo "Today's wisdom: ${chuck.text}"
+            echo "Chuck's picture: ${chuck.url}"
         }
     }
 }
 ```
+
+The returned value has three fields:
+
+| Field | Value |
+|---|---|
+| `text` | The fact, in the controller's language. |
+| `style` | Chuck's mood for the build: `THUMB_UP`, `ALERT`, `BAD_ASS` or `DISAPPOINTED`, the same as `style` in the build's `api/json`. |
+| `url` | The absolute URL of Chuck's picture for that mood, such as `https://jenkins.example.com/plugin/chucknorris/images/thumb_up.png`. It is served by the plugin, so it still works after the build is deleted. It is `null` when the Jenkins URL is not set in **Manage Jenkins > System**. |
+
+The value still works as the fact itself, so a Jenkinsfile written for older versions keeps working: `echo chuck`,
+`"${chuck}"` and steps that take a text argument all get the fact.
 
 Two options tune what the step does. Both default to the behaviour above:
 

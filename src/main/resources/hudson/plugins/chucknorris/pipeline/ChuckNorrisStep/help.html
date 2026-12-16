@@ -1,7 +1,7 @@
 <div>
   <p>
     Shows Chuck Norris and a random Chuck Norris fact on the build page and the job page, prints the fact to the
-    build log and returns it as a <code>String</code>.
+    build log and returns it.
   </p>
   <p>Call it in a <code>post</code> section so Chuck's mood reflects the final build result:</p>
   <pre>
@@ -11,8 +11,12 @@ post {
     }
 }</pre>
   <p>
-    To reuse the fact, assign the return value, for example <code>def fact = chuckNorris()</code> inside a
-    <code>script</code> block. Calling the step more than once in a build replaces the earlier fact.
+    To reuse the fact, assign the return value inside a <code>script</code> block, for example
+    <code>def chuck = chuckNorris()</code>. <code>chuck.text</code> is the fact, <code>chuck.style</code> is Chuck's
+    mood for the build (<code>THUMB_UP</code>, <code>ALERT</code>, <code>BAD_ASS</code> or <code>DISAPPOINTED</code>)
+    and <code>chuck.url</code> links to his picture, served by the plugin so it still works after the build is
+    deleted (it is empty when the Jenkins URL is not set). The value can still be used as the fact itself, as in
+    <code>echo chuck</code>. Calling the step more than once in a build replaces the earlier fact.
   </p>
   <p>
     Options: <code>chuckNorris(quiet: true)</code> leaves the fact out of the build log (it is still shown and returned),

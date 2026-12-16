@@ -4,10 +4,12 @@ import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.plugins.chucknorris.CordellWalkerRecorder;
 import hudson.plugins.chucknorris.RoundhouseAction;
+import hudson.plugins.chucknorris.Style;
+import jenkins.model.Jenkins;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 import org.jenkinsci.plugins.workflow.steps.SynchronousNonBlockingStepExecution;
 
-public class ChuckNorrisStepExecution extends SynchronousNonBlockingStepExecution<String> {
+public class ChuckNorrisStepExecution extends SynchronousNonBlockingStepExecution<ChuckNorrisFact> {
 
     /** serialVersionUID. */
     private static final long serialVersionUID = 1L;
@@ -26,10 +28,10 @@ public class ChuckNorrisStepExecution extends SynchronousNonBlockingStepExecutio
 
     /**
      * Attaches Chuck Norris to the run and, unless {@code quiet}, prints the fact to the build log.
-     * @return the fact, so pipelines can use it, e.g. {@code def fact = chuckNorris()}
+     * @return the fact, Chuck's style and a link to his picture, e.g. {@code def chuck = chuckNorris()}
      */
     @Override
-    protected String run() throws Exception {
+    protected ChuckNorrisFact run() throws Exception {
         TaskListener listener = getContext().get(TaskListener.class);
         Run<?, ?> run = getContext().get(Run.class);
 
@@ -40,9 +42,11 @@ public class ChuckNorrisStepExecution extends SynchronousNonBlockingStepExecutio
         CordellWalkerRecorder recorder = new CordellWalkerRecorder();
         String fact = recorder.perform(run, quiet ? null : listener);
         RoundhouseAction action = run.getAction(RoundhouseAction.class);
+        Style style = Style.get(run.getResult());
         if (action != null) {
             action.setShowImage(showImage);
+            style = action.getStyle();
         }
-        return fact;
+        return new ChuckNorrisFact(fact, style, Jenkins.get().getRootUrl());
     }
 }
