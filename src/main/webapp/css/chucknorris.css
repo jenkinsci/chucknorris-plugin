@@ -151,3 +151,10 @@
   height: 32px;
   width: auto;
 }
+
+/* Chuck's comment on the build streak, under the fact. */
+.chuck-streak {
+  margin-top: 0.25rem;
+  color: var(--text-color-secondary);
+  font-style: italic;
+}

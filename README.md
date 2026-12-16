@@ -23,6 +23,7 @@ Why not you?
 - [Usage](#usage)
   - [Freestyle / Maven Jobs](#freestyle--maven-jobs)
   - [Pipeline Jobs](#pipeline-jobs)
+  - [Streaks](#streaks)
   - [Global settings](#global-settings)
   - [Custom facts](#custom-facts)
   - [List view column](#list-view-column)
@@ -138,6 +139,18 @@ fact.7
 
 A key means the same fact in every language, so the translations need no change. To add a fact to a result, add its key
 to that file. If a file is missing or lists no facts, builds with that result pick from all the facts.
+
+### Streaks
+
+Chuck also comments on the build streak, under the fact on the build and project pages:
+
+| Builds                                  | Message                                          |
+|-----------------------------------------|--------------------------------------------------|
+| 3 or more successful builds in a row    | 10 green builds in a row. Chuck approves.        |
+| 3 or more failed builds in a row        | 4 failures in a row. Chuck is losing patience.   |
+| A success after 2 or more failures      | Back to green after 3 failures.                  |
+
+An unstable or aborted build ends a streak. Chuck looks back at most 100 builds, so a longer streak shows as "100+".
 
 ### Global settings
 
