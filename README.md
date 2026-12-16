@@ -25,6 +25,7 @@ Why not you?
   - [Pipeline Jobs](#pipeline-jobs)
   - [Global settings](#global-settings)
   - [Custom facts](#custom-facts)
+  - [List view column](#list-view-column)
   - [REST API](#rest-api)
 - [Screenshots](#screenshots)
 - [Release Notes](#release-notes)
@@ -181,6 +182,15 @@ appearance:
       Chuck Norris's builds are never flaky.
     customFactsOnly: true
 ```
+
+### List view column
+
+Add the **Chuck Norris** column to a list view (*Edit View > Columns > Add column*) to see Chuck's mood for each
+job's last completed build at a glance. Hover the picture to read that build's fact. Jobs whose last completed build
+has no fact leave the cell empty. Sorting by the column groups jobs by mood.
+
+New views don't get the column; add it to the views where you want it. With Configuration as Code it is
+`chuckNorris` in a list view's `columns`.
 
 ### REST API
 
