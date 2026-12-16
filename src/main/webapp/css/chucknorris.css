@@ -144,3 +144,10 @@
     --chuck-image-height: min(120px, 25vh);
   }
 }
+
+/* List view column: a small picture of Chuck's mood per job. */
+.chuck-column-image {
+  display: block;
+  height: 32px;
+  width: auto;
+}
