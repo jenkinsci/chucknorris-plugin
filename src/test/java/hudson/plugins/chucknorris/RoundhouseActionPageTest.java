@@ -116,6 +116,53 @@ class RoundhouseActionPageTest {
         }
     }
 
+    @Test
+    void buildPageShowsTheStreakUnderTheFact() throws Exception {
+        j.buildAndAssertSuccess(project);
+        FreeStyleBuild third = j.buildAndAssertSuccess(project);
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            assertEquals(
+                    List.of("3 green builds in a row. Chuck approves."),
+                    streaks(wc.getPage(third)),
+                    "third green build in a row");
+            assertEquals(List.of(), streaks(wc.getPage(build)), "the first build has no streak");
+        }
+    }
+
+    @Test
+    void projectPageShowsTheStreakOfTheLastCompletedBuild() throws Exception {
+        project.getBuildersList().add(new FailureBuilder());
+        j.buildAndAssertStatus(Result.FAILURE, project);
+        j.buildAndAssertStatus(Result.FAILURE, project);
+        j.buildAndAssertStatus(Result.FAILURE, project);
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            assertEquals(List.of("3 failures in a row. Chuck is losing patience."), streaks(wc.getPage(project)));
+        }
+
+        project.getBuildersList().clear();
+        FreeStyleBuild green = j.buildAndAssertSuccess(project);
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            assertEquals(List.of("Back to green after 3 failures."), streaks(wc.getPage(project)));
+            assertEquals(List.of("Back to green after 3 failures."), streaks(wc.getPage(green)));
+        }
+    }
+
+    @Test
+    void streakUsesBrowserLocale() throws Exception {
+        j.buildAndAssertSuccess(project);
+        FreeStyleBuild third = j.buildAndAssertSuccess(project);
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "de");
+            assertEquals(List.of("3 grüne Builds in Folge. Chuck ist zufrieden."), streaks(wc.getPage(third)));
+        }
+    }
+
+    private static List<String> streaks(HtmlPage page) {
+        return page.<org.htmlunit.html.DomElement>getByXPath("//div[@class='chuck-streak']").stream()
+                .map(e -> e.getTextContent().trim())
+                .toList();
+    }
+
     private void assertChuckImage(HtmlPage page, Style style) throws Exception {
         List<HtmlImage> images = page.getByXPath("//img[contains(@class, 'chuck-image')]");
         assertEquals(1, images.size(), "expected exactly one Chuck image");

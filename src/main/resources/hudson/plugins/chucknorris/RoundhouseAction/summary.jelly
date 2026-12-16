@@ -7,6 +7,10 @@
         </td>
         <td class="chuck-fact">
             <span>${it.fact}</span>
+            <j:set var="streak" value="${it.streak}"/>
+            <j:if test="${streak != null}">
+                <div class="chuck-streak">${streak}</div>
+            </j:if>
         </td>
     </tr>
     <j:if test="${it.showImage}">

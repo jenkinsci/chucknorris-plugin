@@ -6,5 +6,9 @@
             <img src="${resURL}/plugin/chucknorris/images/icon.png" width="16" height="16" alt="${from.displayName}"/>
             <span>${from.fact}</span>
         </div>
+        <j:set var="streak" value="${from.streak}"/>
+        <j:if test="${streak != null}">
+            <div class="chuck-streak">${streak}</div>
+        </j:if>
     </div>
 </j:jelly>
