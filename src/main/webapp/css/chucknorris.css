@@ -40,6 +40,18 @@
   vertical-align: middle;
 }
 
+/*
+ * Build page: the fact row follows whatever summary rows other plugins add,
+ * so give it some room above them and keep the fact off the icon.
+ */
+.chuck-summary > td {
+  padding-top: 0.75rem;
+}
+
+.chuck-summary > .chuck-fact {
+  padding-left: 0.5rem;
+}
+
 /* Project page, right-hand column: the fact, clear of the next heading. */
 .chuck-floating {
   margin-bottom: var(--section-padding, 1.6rem);

@@ -1,6 +1,6 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core">
-    <tr>
+    <tr class="chuck-summary">
         <td>
             <link rel="stylesheet" type="text/css" href="${resURL}/plugin/chucknorris/css/chucknorris.css"/>
             <img src="${resURL}/plugin/chucknorris/images/icon.png" width="48" height="48" alt="${it.displayName}"/>
