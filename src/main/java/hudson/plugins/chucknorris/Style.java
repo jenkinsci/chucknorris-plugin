@@ -84,4 +84,13 @@ public enum Style {
     public String getImageFile() {
         return name().toLowerCase(Locale.ROOT) + ".png";
     }
+
+    public String getAltText(Locale locale) {
+        return switch (this) {
+            case THUMB_UP -> Messages._Style_ThumbUp().toString(locale);
+            case ALERT -> Messages._Style_Alert().toString(locale);
+            case BAD_ASS -> Messages._Style_BadAss().toString(locale);
+            case DISAPPOINTED -> Messages._Style_Disappointed().toString(locale);
+        };
+    }
 }
