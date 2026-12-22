@@ -49,11 +49,13 @@ class RoundhouseActionPageTest {
     @Test
     void projectPageShowsFactAndImage() throws Exception {
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "en");
             HtmlPage page = wc.getPage(project);
 
             String fact = FactGenerator.getFact(factIndex(), Locale.ENGLISH);
             assertTrue(page.asNormalizedText().contains(fact), "fact should be on the project page");
-            assertChuckImage(page, Style.THUMB_UP);
+            HtmlImage image = assertChuckImage(page, Style.THUMB_UP);
+            assertEquals("Chuck approves", image.getAttribute("alt"));
         }
     }
 
