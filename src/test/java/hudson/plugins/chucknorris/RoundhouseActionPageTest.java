@@ -193,10 +193,87 @@ class RoundhouseActionPageTest {
     @Test
     void viewsHaveNoInlineStyleBlocks() throws Exception {
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
-            String html = wc.getPage(build).getWebResponse().getContentAsString();
+            List<HtmlPage> pages = List.of(wc.getPage(build), wc.getPage(project));
 
-            assertFalse(html.contains(".chuck-image {"), "styles must come from chucknorris.css, not inline");
-            assertTrue(html.contains("/plugin/chucknorris/css/chucknorris.css"), "stylesheet should be linked");
+            for (HtmlPage page : pages) {
+                assertTrue(
+                        page.getByXPath("//style[contains(., 'chuck-')]").isEmpty(),
+                        "Chuck Norris styles should be loaded from the external stylesheet");
+
+                assertTrue(
+                        page.getByXPath("//*[@style and (contains(@class, 'chuck-') "
+                                        + "or ancestor::*[contains(@class, 'chuck-')])]")
+                                .isEmpty(),
+                        "Chuck Norris markup should not use inline style attributes");
+
+                assertFalse(
+                        page.getByXPath(
+                                        "//link[@rel='stylesheet' and contains(@href, '/plugin/chucknorris/css/chucknorris.css')]")
+                                .isEmpty(),
+                        "the external Chuck Norris stylesheet should be linked");
+            }
+        }
+    }
+
+    @Test
+    void buildPageContainsFactRowAndStylesheetLink() throws Exception {
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(build);
+
+            List<org.htmlunit.html.DomElement> summaryRows =
+                    page.getByXPath("//tr[contains(concat(' ', normalize-space(@class), ' '), ' chuck-summary ')]");
+
+            assertEquals(1, summaryRows.size(), "the build page should contain the Chuck Norris summary row");
+
+            List<org.htmlunit.html.DomElement> factElements =
+                    page.getByXPath("//tr[contains(concat(' ', normalize-space(@class), ' '), ' chuck-summary ')]"
+                            + "//td[contains(concat(' ', normalize-space(@class), ' '), ' chuck-fact ')]/span");
+
+            assertEquals(1, factElements.size(), "the summary row should contain one fact element");
+            assertEquals(
+                    FactGenerator.getFact(factIndex(), Locale.ENGLISH),
+                    factElements.get(0).getTextContent().trim(),
+                    "the expected fact should be rendered inside the summary row");
+
+            assertFalse(
+                    page.getByXPath(
+                                    "//link[@rel='stylesheet' and contains(@href, '/plugin/chucknorris/css/chucknorris.css')]")
+                            .isEmpty(),
+                    "the Chuck Norris stylesheet should be linked");
+        }
+    }
+
+    @Test
+    void buildPageHidesImageWhenFactOnlyIsEnabled() throws Exception {
+        ChuckNorrisConfiguration config = ChuckNorrisConfiguration.get();
+        config.setFactOnly(true);
+
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(build);
+
+            assertTrue(
+                    page.getByXPath("//div[contains(concat(' ', normalize-space(@class), ' '), ' chuck-build-image ')]")
+                            .isEmpty(),
+                    "the build image container should not be rendered when Fact only is enabled");
+        } finally {
+            config.setFactOnly(false);
+        }
+    }
+
+    @Test
+    void buildPageHidesImageWhenShowImageIsFalse() throws Exception {
+        RoundhouseAction action = build.getAction(RoundhouseAction.class);
+        assertNotNull(action, "the build should have a RoundhouseAction");
+
+        action.setShowImage(false);
+
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.getPage(build);
+
+            assertTrue(
+                    page.getByXPath("//div[contains(concat(' ', normalize-space(@class), ' '), ' chuck-build-image ')]")
+                            .isEmpty(),
+                    "the build image container should not be rendered when showImage is false");
         }
     }
 
