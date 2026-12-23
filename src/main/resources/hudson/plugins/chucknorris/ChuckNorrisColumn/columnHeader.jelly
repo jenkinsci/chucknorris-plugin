@@ -1,4 +1,4 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core">
-    <th tooltip="${%tooltip}" class="jenkins-table__cell--tight">${%Chuck}</th>
+    <th scope="col" tooltip="${%tooltip}" class="jenkins-table__cell--tight">${%Chuck}</th>
 </j:jelly>

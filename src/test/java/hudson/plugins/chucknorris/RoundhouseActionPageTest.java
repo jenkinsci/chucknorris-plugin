@@ -36,22 +36,26 @@ class RoundhouseActionPageTest {
     @Test
     void buildPageShowsFactAndImage() throws Exception {
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "en");
             HtmlPage page = wc.getPage(build);
 
             String fact = FactGenerator.getFact(factIndex(), Locale.ENGLISH);
             assertTrue(page.asNormalizedText().contains(fact), "fact should be on the build page");
-            assertChuckImage(page, Style.THUMB_UP);
+            HtmlImage image = assertChuckImage(page, Style.THUMB_UP);
+            assertEquals("Chuck approves", image.getAttribute("alt"));
         }
     }
 
     @Test
     void projectPageShowsFactAndImage() throws Exception {
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "en");
             HtmlPage page = wc.getPage(project);
 
             String fact = FactGenerator.getFact(factIndex(), Locale.ENGLISH);
             assertTrue(page.asNormalizedText().contains(fact), "fact should be on the project page");
-            assertChuckImage(page, Style.THUMB_UP);
+            HtmlImage image = assertChuckImage(page, Style.THUMB_UP);
+            assertEquals("Chuck approves", image.getAttribute("alt"));
         }
     }
 
@@ -112,7 +116,10 @@ class RoundhouseActionPageTest {
         project.getBuildersList().add(new FailureBuilder());
         FreeStyleBuild failed = j.buildAndAssertStatus(Result.FAILURE, project);
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
-            assertChuckImage(wc.getPage(failed), Style.BAD_ASS);
+            wc.addRequestHeader("Accept-Language", "en");
+            HtmlPage page = wc.getPage(failed);
+            HtmlImage image = assertChuckImage(page, Style.BAD_ASS);
+            assertEquals("Chuck is ready for action", image.getAttribute("alt"));
         }
     }
 
@@ -121,10 +128,20 @@ class RoundhouseActionPageTest {
         j.buildAndAssertSuccess(project);
         FreeStyleBuild third = j.buildAndAssertSuccess(project);
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "en");
+            HtmlPage page = wc.getPage(third);
+            assertEquals(List.of("3 green builds in a row. Chuck approves."), streaks(page));
+            String fact = FactGenerator.getFact(
+                    third.getAction(RoundhouseAction.class).getFactIndex(), Locale.ENGLISH);
             assertEquals(
-                    List.of("3 green builds in a row. Chuck approves."),
-                    streaks(wc.getPage(third)),
-                    "third green build in a row");
+                    List.of(fact, "3 green builds in a row. Chuck approves."),
+                    page
+                            .<org.htmlunit.html.DomElement>getByXPath(
+                                    "//tr[@class='chuck-summary']/td[@class='chuck-fact']/*")
+                            .stream()
+                            .map(element -> element.getTextContent().trim())
+                            .toList(),
+                    "the fact should precede the streak in document order");
             assertEquals(List.of(), streaks(wc.getPage(build)), "the first build has no streak");
         }
     }
@@ -163,7 +180,7 @@ class RoundhouseActionPageTest {
                 .toList();
     }
 
-    private void assertChuckImage(HtmlPage page, Style style) throws Exception {
+    private HtmlImage assertChuckImage(HtmlPage page, Style style) throws Exception {
         List<HtmlImage> images = page.getByXPath("//img[contains(@class, 'chuck-image')]");
         assertEquals(1, images.size(), "expected exactly one Chuck image");
         HtmlImage image = images.get(0);
@@ -177,6 +194,7 @@ class RoundhouseActionPageTest {
                         .getPage(page.getFullyQualifiedUrl(image.getSrcAttribute()))
                         .getWebResponse()
                         .getStatusCode());
+        return image;
     }
 
     @Test
@@ -187,6 +205,9 @@ class RoundhouseActionPageTest {
 
             String fact = FactGenerator.getFact(factIndex(), Locale.GERMAN);
             assertTrue(page.asNormalizedText().contains(fact), "German fact should be on the build page");
+            assertEquals(
+                    "Chuck ist zufrieden",
+                    assertChuckImage(page, Style.THUMB_UP).getAttribute("alt"));
         }
     }
 

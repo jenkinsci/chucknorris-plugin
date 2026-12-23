@@ -111,6 +111,7 @@ class ChuckNorrisColumnTest {
         assertTrue(image.getSrcAttribute().endsWith("/plugin/chucknorris/images/" + style.getImageFile()), job);
         assertTrue(image.getAttribute("class").contains(style.getCssClass()), job);
         assertEquals(action.getFact(), image.getAttribute("tooltip"), job + " should show its build's fact on hover");
+        assertEquals(action.getFact(), image.getAttribute("alt"), job + " should expose its fact to screen readers");
         assertEquals(String.valueOf(style.ordinal()), cell.getAttribute("data"), job + " should sort by mood");
     }
 
@@ -120,6 +121,7 @@ class ChuckNorrisColumnTest {
         int index = -1;
         for (int i = 0; i < headers.size(); i++) {
             if (headers.get(i).asNormalizedText().trim().startsWith("Chuck")) {
+                assertEquals("col", headers.get(i).getAttribute("scope"));
                 index = i;
             }
         }
