@@ -115,6 +115,10 @@ Two options tune what the step does. Both default to the behaviour above:
 | `quiet` | `false` | `chuckNorris(quiet: true)` prints nothing to the build log. The fact is still shown on the build page and the job page, and returned. |
 | `showImage` | `true` | `chuckNorris(showImage: false)` shows only the fact on the build page and the job page, without Chuck's image. |
 
+Once the build has a Chuck Norris fact, notification steps can read
+`CHUCK_NORRIS_FACT` for the fact text and `CHUCK_NORRIS_MOOD` for the mood
+(for example, `THUMB_UP`). Both variables are unset until the build has a fact.
+
 ### Moods
 
 | Build result          | Chuck's mood                 |
