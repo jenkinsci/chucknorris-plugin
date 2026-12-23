@@ -5,11 +5,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import hudson.model.Result;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class StyleTest {
+    @Test
+    void testEnglishAltTextForEachMood() {
+        assertEquals("Chuck approves", Style.THUMB_UP.getAltText(Locale.ENGLISH));
+        assertEquals("Chuck is alert", Style.ALERT.getAltText(Locale.ENGLISH));
+        assertEquals("Chuck is ready for action", Style.BAD_ASS.getAltText(Locale.ENGLISH));
+        assertEquals("Chuck is disappointed", Style.DISAPPOINTED.getAltText(Locale.ENGLISH));
+    }
 
     @Test
     void testGetWithFailureResultGivesBadAssStyle() {

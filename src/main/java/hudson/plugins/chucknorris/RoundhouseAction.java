@@ -232,6 +232,11 @@ public final class RoundhouseAction implements RunAction2, LastBuildAction {
         return mRun == null ? null : Streak.describe(mRun, viewerLocale());
     }
 
+    /** Alternative text for the build image, localized for the viewer. */
+    public String getImageAltText() {
+        return getStyle().getAltText(viewerLocale());
+    }
+
     /** The language of the person viewing the page, or the default locale outside a request. */
     private static Locale viewerLocale() {
         StaplerRequest2 req = Stapler.getCurrentRequest2();
