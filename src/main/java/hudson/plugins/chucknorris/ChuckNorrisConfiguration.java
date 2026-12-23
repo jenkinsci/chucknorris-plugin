@@ -167,7 +167,7 @@ public final class ChuckNorrisConfiguration extends GlobalConfiguration {
         return customFactList == null ? Collections.emptyList() : Collections.unmodifiableList(customFactList);
     }
 
-    private static List<String> parse(String customFacts) {
+    static List<String> parse(String customFacts) {
         String text = Util.fixEmptyAndTrim(customFacts);
         List<String> facts = new ArrayList<>();
         if (text == null) {

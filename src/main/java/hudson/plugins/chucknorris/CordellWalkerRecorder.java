@@ -170,9 +170,8 @@ public class CordellWalkerRecorder extends Recorder implements SimpleBuildStep {
     public String perform(final Run<?, ?> run, final TaskListener listener) {
         Style style = Style.get(run.getResult());
         ChuckNorrisConfiguration config = ChuckNorrisConfiguration.getOrNull();
-        String customFact = config == null
-                ? null
-                : factGenerator.randomCustomFact(config.getCustomFactList(), config.isCustomFactsOnly());
+        CustomFacts custom = CustomFacts.of(run, config);
+        String customFact = factGenerator.randomCustomFact(custom.facts(), custom.only());
         run.removeActions(RoundhouseAction.class);
         if (customFact != null) {
             // A custom fact is shown as written in every language, so its log line needs no FactNote.
