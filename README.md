@@ -200,6 +200,13 @@ appearance:
     customFactsOnly: true
 ```
 
+#### Folder facts
+
+With the [Folders plugin](https://plugins.jenkins.io/cloudbees-folder/), a folder can have its own facts, under
+**Chuck Norris** in the folder configuration. Jobs in the folder pick from them, from the facts of the parent folders
+and from the global ones. Check **Use only these facts** to leave out everything above the folder, including the
+built-in facts.
+
 ### List view column
 
 Add the **Chuck Norris** column to a list view (*Edit View > Columns > Add column*) to see Chuck's mood for each
