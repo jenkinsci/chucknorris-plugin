@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+    <section class="jenkins-pane chuck-daily-fact">
+        <h2 class="jenkins-pane__header">${it.title}</h2>
+        <p>${it.fact}</p>
+    </section>
+</j:jelly>
