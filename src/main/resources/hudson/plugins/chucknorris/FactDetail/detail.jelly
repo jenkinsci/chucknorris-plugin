@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+    <div class="jenkins-details__item" tooltip="${it.action.imageAltText}">
+        <div class="jenkins-details__item__icon">
+            <img src="${resURL}/plugin/chucknorris/images/icon.png" alt="${it.action.displayName}"/>
+        </div>
+        <span>${it.action.fact}</span>
+    </div>
+</j:jelly>
