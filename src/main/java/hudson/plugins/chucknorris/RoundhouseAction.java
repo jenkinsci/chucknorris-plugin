@@ -23,14 +23,10 @@ package hudson.plugins.chucknorris;
 
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import hudson.model.Action;
 import hudson.model.Result;
 import hudson.model.Run;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Locale;
 import jenkins.model.RunAction2;
-import jenkins.tasks.SimpleBuildStep.LastBuildAction;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.Stapler;
@@ -48,7 +44,7 @@ import org.kohsuke.stapler.export.ExportedBean;
  * @author cliffano
  */
 @ExportedBean
-public final class RoundhouseAction implements RunAction2, LastBuildAction {
+public final class RoundhouseAction implements RunAction2 {
 
     /**
      * The style - for backward compatibility to version 0.2.
@@ -241,25 +237,6 @@ public final class RoundhouseAction implements RunAction2, LastBuildAction {
     private static Locale viewerLocale() {
         StaplerRequest2 req = Stapler.getCurrentRequest2();
         return req != null ? req.getLocale() : Locale.getDefault();
-    }
-
-    /**
-     * Returns this action as a collection of all project actions.
-     *
-     * Default jenkins behavior is to get the action on the last successful build (Stable or Unstable)
-     * while we want the last completed build (Stable, Unstable or Failure).
-     *
-     * @return the project actions
-     */
-    @Override
-    public Collection<? extends Action> getProjectActions() {
-        if (mRun != null) {
-            Run<?, ?> lastBuild = mRun.getParent().getLastCompletedBuild();
-            if (lastBuild != null) {
-                return lastBuild.getActions(RoundhouseAction.class);
-            }
-        }
-        return Collections.singletonList(this);
     }
 
     @Override
