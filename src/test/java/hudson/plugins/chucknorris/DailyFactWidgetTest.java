@@ -21,11 +21,14 @@ class DailyFactWidgetTest {
             assertTrue(wc.getPage(view).querySelectorAll(".chuck-daily-fact").isEmpty());
             toggle(wc, view, j);
             HtmlPage page = wc.getPage(view);
-            assertEquals(1, page.querySelectorAll(".chuck-daily-fact").size());
-            String fact = page.querySelector(".chuck-daily-fact p").asNormalizedText();
+            assertEquals(
+                    1,
+                    page.querySelectorAll(".pane-frame .pane-content .chuck-daily-fact")
+                            .size());
+            String fact = page.querySelector(".chuck-daily-fact td").asNormalizedText();
             assertFalse(fact.isBlank());
             assertEquals(
-                    fact, wc.getPage(view).querySelector(".chuck-daily-fact p").asNormalizedText());
+                    fact, wc.getPage(view).querySelector(".chuck-daily-fact td").asNormalizedText());
             toggle(wc, view, j);
             assertTrue(wc.getPage(view).querySelectorAll(".chuck-daily-fact").isEmpty());
         }

@@ -374,13 +374,12 @@ class FactGeneratorTest {
     }
 
     @Test
-    void testDailyFactReturnsSameFactForSameDate() {
-        LocalDate date = LocalDate.of(2026, 1, 15);
-
-        String first = FactGenerator.dailyFact(date, Locale.ENGLISH);
-        String second = FactGenerator.dailyFact(date, Locale.ENGLISH);
-
-        assertEquals(first, second);
+    void testDailyFactWrapsAfterLastFact() {
+        LocalDate nextCycle = LocalDate.EPOCH.plusDays(EXPECTED_FACT_COUNT);
+        assertEquals(
+                FactGenerator.getFact(EXPECTED_FACT_COUNT - 1, Locale.ENGLISH),
+                FactGenerator.dailyFact(nextCycle.minusDays(1), Locale.ENGLISH));
+        assertEquals(FactGenerator.getFact(0, Locale.ENGLISH), FactGenerator.dailyFact(nextCycle, Locale.ENGLISH));
     }
 
     @Test

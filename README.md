@@ -222,7 +222,8 @@ New views don't get the column; add it to the views where you want it. With Conf
 In a list view, open **Edit View**, select **Chuck Norris fact of the day**, and save.
 The sidebar shows one built-in fact in the viewer's language. It changes at midnight in the
 Jenkins controller's time zone. The widget is off by default and works independently of the
-Chuck Norris column, even in an empty view.
+Chuck Norris column, even in an empty view. With Configuration as Code, use
+`chuckNorrisDailyFact` in the list view's `properties`.
 
 ### REST API
 

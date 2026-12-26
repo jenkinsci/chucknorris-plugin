@@ -5,6 +5,7 @@ import hudson.model.ListView;
 import hudson.model.View;
 import hudson.model.ViewProperty;
 import hudson.model.ViewPropertyDescriptor;
+import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 public final class DailyFactProperty extends ViewProperty {
@@ -13,6 +14,7 @@ public final class DailyFactProperty extends ViewProperty {
     public DailyFactProperty() {}
 
     @Extension
+    @Symbol("chuckNorrisDailyFact")
     public static final class DescriptorImpl extends ViewPropertyDescriptor {
 
         @Override
