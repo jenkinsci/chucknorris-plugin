@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
@@ -206,5 +207,12 @@ public class FactGenerator {
         } catch (MissingResourceException e) {
             return bundle.containsKey(FALLBACK_KEY) ? bundle.getString(FALLBACK_KEY) : DEFAULT_FALLBACK;
         }
+    }
+
+    static String dailyFact(LocalDate date, Locale locale) {
+        long day = date.toEpochDay();
+        int index = Math.floorMod(day, FACT_COUNT);
+
+        return getFact(index, locale);
     }
 }

@@ -27,6 +27,7 @@ Why not you?
   - [Global settings](#global-settings)
   - [Custom facts](#custom-facts)
   - [List view column](#list-view-column)
+  - [Fact of the day](#fact-of-the-day)
   - [REST API](#rest-api)
 - [Screenshots](#screenshots)
 - [Release Notes](#release-notes)
@@ -215,6 +216,14 @@ has no fact leave the cell empty. Sorting by the column groups jobs by mood.
 
 New views don't get the column; add it to the views where you want it. With Configuration as Code it is
 `chuckNorris` in a list view's `columns`.
+
+### Fact of the day
+
+In a list view, open **Edit View**, select **Chuck Norris fact of the day**, and save.
+The sidebar shows one built-in fact in the viewer's language. It changes at midnight in the
+Jenkins controller's time zone. The widget is off by default and works independently of the
+Chuck Norris column, even in an empty view. With Configuration as Code, use
+`chuckNorrisDailyFact` in the list view's `properties`.
 
 ### REST API
 

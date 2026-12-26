@@ -1,0 +1,8 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+    <l:pane title="${it.title}" width="1" class="chuck-daily-fact">
+        <tr>
+            <td class="pane">${it.fact}</td>
+        </tr>
+    </l:pane>
+</j:jelly>

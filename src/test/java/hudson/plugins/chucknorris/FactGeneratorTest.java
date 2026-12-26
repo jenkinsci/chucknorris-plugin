@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -370,6 +371,32 @@ class FactGeneratorTest {
         assertEquals("First.", FactGenerator.randomCustomFact(custom, false, fixed(EXPECTED_FACT_COUNT)));
         assertEquals("Second.", FactGenerator.randomCustomFact(custom, false, last));
         assertEquals(EXPECTED_FACT_COUNT + 2, bound[0], "every built-in and custom fact is equally likely");
+    }
+
+    @Test
+    void testDailyFactWrapsAfterLastFact() {
+        LocalDate nextCycle = LocalDate.EPOCH.plusDays(EXPECTED_FACT_COUNT);
+        assertEquals(
+                FactGenerator.getFact(EXPECTED_FACT_COUNT - 1, Locale.ENGLISH),
+                FactGenerator.dailyFact(nextCycle.minusDays(1), Locale.ENGLISH));
+        assertEquals(FactGenerator.getFact(0, Locale.ENGLISH), FactGenerator.dailyFact(nextCycle, Locale.ENGLISH));
+    }
+
+    @Test
+    void testDailyFactChangesOnNextDay() {
+        LocalDate date = LocalDate.EPOCH;
+
+        assertEquals(FactGenerator.getFact(0, Locale.ENGLISH), FactGenerator.dailyFact(date, Locale.ENGLISH));
+
+        assertEquals(
+                FactGenerator.getFact(1, Locale.ENGLISH), FactGenerator.dailyFact(date.plusDays(1), Locale.ENGLISH));
+    }
+
+    @Test
+    void testDailyFactRespectsLocale() {
+        LocalDate date = LocalDate.EPOCH;
+
+        assertEquals(FactGenerator.getFact(0, Locale.ITALIAN), FactGenerator.dailyFact(date, Locale.ITALIAN));
     }
 
     private static Random fixed(int value) {
