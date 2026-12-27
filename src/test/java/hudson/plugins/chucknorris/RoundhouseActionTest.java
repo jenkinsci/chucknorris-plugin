@@ -1,15 +1,12 @@
 package hudson.plugins.chucknorris;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import hudson.model.Job;
 import hudson.model.Result;
 import hudson.model.Run;
 import hudson.util.XStream2;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,29 +47,6 @@ class RoundhouseActionTest {
         action.onAttached(run);
 
         assertEquals(Style.THUMB_UP, action.getStyle());
-    }
-
-    @Test
-    void testGetProjectActionsWithoutRunReturnsItself() {
-        assertEquals(List.of(action), List.copyOf(action.getProjectActions()));
-    }
-
-    @Test
-    void testGetProjectActionsComeFromTheLastCompletedBuild() {
-        RoundhouseAction lastBuildAction = new RoundhouseAction(Style.ALERT, 1);
-        Run<?, ?> lastRun = mock(Run.class);
-        doReturn(List.of(lastBuildAction)).when(lastRun).getActions(RoundhouseAction.class);
-
-        action.onAttached(runOfJobWithLastCompletedBuild(lastRun));
-
-        assertEquals(List.of(lastBuildAction), List.copyOf(action.getProjectActions()));
-    }
-
-    @Test
-    void testGetProjectActionsWhenNoCompletedBuildReturnsItself() {
-        action.onAttached(runOfJobWithLastCompletedBuild(null));
-
-        assertEquals(List.of(action), List.copyOf(action.getProjectActions()));
     }
 
     /** Builds saved by version 0.2 stored the style and the fact text in the {@code style} and {@code fact} fields. */
@@ -119,13 +93,5 @@ class RoundhouseActionTest {
         return (RoundhouseAction) new XStream2()
                 .fromXML("<hudson.plugins.chucknorris.RoundhouseAction>" + fields
                         + "</hudson.plugins.chucknorris.RoundhouseAction>");
-    }
-
-    private static Run<?, ?> runOfJobWithLastCompletedBuild(Run<?, ?> lastCompletedBuild) {
-        Run<?, ?> run = mock(Run.class);
-        Job<?, ?> job = mock(Job.class);
-        doReturn(job).when(run).getParent();
-        doReturn(lastCompletedBuild).when(job).getLastCompletedBuild();
-        return run;
     }
 }

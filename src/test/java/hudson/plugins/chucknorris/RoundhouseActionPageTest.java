@@ -4,11 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
+import hudson.model.Job;
 import hudson.model.Result;
+import hudson.model.Run;
 import java.util.List;
 import java.util.Locale;
 import org.htmlunit.html.HtmlImage;
 import org.htmlunit.html.HtmlPage;
+import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
+import org.jenkinsci.plugins.workflow.job.WorkflowJob;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.FailureBuilder;
@@ -56,6 +60,43 @@ class RoundhouseActionPageTest {
             assertTrue(page.asNormalizedText().contains(fact), "fact should be on the project page");
             HtmlImage image = assertChuckImage(page, Style.THUMB_UP);
             assertEquals("Chuck approves", image.getAttribute("alt"));
+        }
+    }
+
+    @Test
+    void projectPageShowsFactAndImageWhenTheOnlyBuildFailed() throws Exception {
+        FreeStyleProject failing = j.createFreeStyleProject("failing");
+        failing.getBuildersList().add(new FailureBuilder());
+        failing.getPublishersList().add(new CordellWalkerRecorder());
+
+        assertProjectPageShowsChuckOnce(failing, j.buildAndAssertStatus(Result.FAILURE, failing), Style.BAD_ASS);
+    }
+
+    @Test
+    void projectPageShowsFactAndImageWhenTheOnlyPipelineBuildFailed() throws Exception {
+        WorkflowJob failing = j.createProject(WorkflowJob.class, "failing");
+        failing.setDefinition(new CpsFlowDefinition("try { error 'boom' } finally { chuckNorris() }", true));
+
+        assertProjectPageShowsChuckOnce(failing, j.buildAndAssertStatus(Result.FAILURE, failing), Style.BAD_ASS);
+    }
+
+    @Test
+    void projectPageShowsChuckOnceAfterASuccessfulBuild() throws Exception {
+        assertProjectPageShowsChuckOnce(project, build, Style.THUMB_UP);
+    }
+
+    private void assertProjectPageShowsChuckOnce(Job<?, ?> job, Run<?, ?> lastBuild, Style style) throws Exception {
+        try (JenkinsRule.WebClient wc = j.createWebClient()) {
+            wc.addRequestHeader("Accept-Language", "en");
+            HtmlPage page = wc.getPage(job);
+
+            List<org.htmlunit.html.DomElement> facts = page.getByXPath("//div[@class='chuck-floating__fact']/span");
+            assertEquals(1, facts.size(), "expected exactly one fact");
+            assertEquals(
+                    FactGenerator.getFact(
+                            lastBuild.getAction(RoundhouseAction.class).getFactIndex(), Locale.ENGLISH),
+                    facts.get(0).getTextContent().trim());
+            assertChuckImage(page, style);
         }
     }
 
