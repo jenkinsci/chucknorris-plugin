@@ -412,6 +412,20 @@ class FactGeneratorTest {
         assertEquals(FactGenerator.getFact(0, Locale.ITALIAN), FactGenerator.dailyFact(date, Locale.ITALIAN));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"de", "es", "fr", "it", "ja", "nl", "pt", "pt-BR", "ru", "zh-CN", "zh-TW"})
+    void successAndFailureFactsAreTranslated(String languageTag) {
+        Locale locale = Locale.forLanguageTag(languageTag);
+        for (Result result : List.of(Result.SUCCESS, Result.FAILURE)) {
+            for (int index : FactGenerator.factsFor(result)) {
+                assertNotEquals(
+                        FactGenerator.getFact(index, Locale.ENGLISH),
+                        FactGenerator.getFact(index, locale),
+                        "fact." + index + " (" + result + ") is not translated to " + languageTag);
+            }
+        }
+    }
+
     private static Random fixed(int value) {
         return new Random() {
             @Override
