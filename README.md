@@ -130,12 +130,14 @@ Once the build has a Chuck Norris fact, notification steps can read
 | Aborted / not built   | Disappointed                 |
 
 The built-in fact matches the mood too: a successful build gets a victory fact ("Chuck Norris writes code that
-optimizes itself."), a failed build a roundhouse fact about broken code and bugs, and other results (unstable, aborted,
-not built) any fact. A Pipeline that is still running and has not failed counts as successful, so call `chuckNorris()` in
-a `post` section to match the final result.
+optimizes itself."), a failed build a roundhouse fact about broken code and bugs, an unstable build a fact about tests
+and reliability, and an aborted build a fact about stopping things. Other results (not built) get any fact. A Pipeline
+that is still running and has not failed counts as successful, so call `chuckNorris()` in a `post` section to match the
+final result.
 
-The facts for each result are listed by key, one per line, in `FactGenerator.success.properties` and
-`FactGenerator.failure.properties`, next to `FactGenerator.properties`:
+The facts for each result are listed by key, one per line, in `FactGenerator.success.properties`,
+`FactGenerator.failure.properties`, `FactGenerator.unstable.properties` and `FactGenerator.aborted.properties`, next to
+`FactGenerator.properties`:
 
 ```properties
 # Chuck Norris writes code that optimizes itself.

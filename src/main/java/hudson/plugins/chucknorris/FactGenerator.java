@@ -59,6 +59,12 @@ public class FactGenerator {
     /** The file that lists the fact keys picked for failed builds. */
     static final String FAILURE_FILE = "FactGenerator.failure.properties";
 
+    /** The file that lists the fact keys picked for unstable builds. */
+    static final String UNSTABLE_FILE = "FactGenerator.unstable.properties";
+
+    /** The file that lists the fact keys picked for aborted builds. */
+    static final String ABORTED_FILE = "FactGenerator.aborted.properties";
+
     private static final Pattern FACT_KEY = Pattern.compile("fact\\.(\\d{1,9})");
 
     /** Indexes of the facts listed in {@link #SUCCESS_FILE}, picked for successful builds. */
@@ -66,6 +72,12 @@ public class FactGenerator {
 
     /** Indexes of the facts listed in {@link #FAILURE_FILE}, picked for failed builds. */
     private static final List<Integer> FAILURE_FACTS;
+
+    /** Indexes of the facts listed in {@link #UNSTABLE_FILE}, picked for unstable builds. */
+    private static final List<Integer> UNSTABLE_FACTS;
+
+    /** Indexes of the facts listed in {@link #ABORTED_FILE}, picked for aborted builds. */
+    private static final List<Integer> ABORTED_FACTS;
 
     static {
         int count;
@@ -79,6 +91,8 @@ public class FactGenerator {
         FACT_COUNT = count;
         SUCCESS_FACTS = listedFacts(SUCCESS_FILE, FACT_COUNT);
         FAILURE_FACTS = listedFacts(FAILURE_FILE, FACT_COUNT);
+        UNSTABLE_FACTS = listedFacts(UNSTABLE_FILE, FACT_COUNT);
+        ABORTED_FACTS = listedFacts(ABORTED_FILE, FACT_COUNT);
     }
 
     /**
@@ -130,8 +144,8 @@ public class FactGenerator {
     }
 
     /**
-     * Retrieves a random fact index that matches the build result: a success fact for a successful build, a failure
-     * fact for a failed one, and any fact for other results. A build that is still running and has not failed yet
+     * Retrieves a random fact index that matches the build result: a success, failure, unstable or aborted fact for a
+     * build with that result, and any fact for other results. A build that is still running and has not failed yet
      * ({@code null} result) counts as successful, as it does for Chuck's image.
      * @param result the build result, or null while the build is running
      * @return a random index into the facts list
@@ -149,7 +163,13 @@ public class FactGenerator {
         if (result == null || Result.SUCCESS.equals(result)) {
             return SUCCESS_FACTS;
         }
-        return Result.FAILURE.equals(result) ? FAILURE_FACTS : List.of();
+        if (Result.FAILURE.equals(result)) {
+            return FAILURE_FACTS;
+        }
+        if (Result.UNSTABLE.equals(result)) {
+            return UNSTABLE_FACTS;
+        }
+        return Result.ABORTED.equals(result) ? ABORTED_FACTS : List.of();
     }
 
     /**

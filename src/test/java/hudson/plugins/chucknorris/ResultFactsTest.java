@@ -16,11 +16,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.FailureBuilder;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.MockBuilder;
+import org.jvnet.hudson.test.UnstableBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
- * Builds pick a built-in fact that matches their result: a success fact for a successful build, a failure fact for a
- * failed one. Custom facts are picked for any result.
+ * Builds pick a built-in fact that matches their result: a success, failure, unstable or aborted
+ * fact. Custom facts are picked for any result.
  */
 @WithJenkins
 class ResultFactsTest {
@@ -51,6 +53,28 @@ class ResultFactsTest {
         FreeStyleBuild build = j.buildAndAssertStatus(Result.FAILURE, project);
 
         assertFactIn(Result.FAILURE, build);
+    }
+
+    @Test
+    void anUnstableFreestyleBuildGetsAnUnstableFact() throws Exception {
+        FreeStyleProject project = j.createFreeStyleProject("p");
+        project.getBuildersList().add(new UnstableBuilder());
+        project.getPublishersList().add(new CordellWalkerRecorder());
+
+        FreeStyleBuild build = j.buildAndAssertStatus(Result.UNSTABLE, project);
+
+        assertFactIn(Result.UNSTABLE, build);
+    }
+
+    @Test
+    void anAbortedFreestyleBuildGetsAnAbortedFact() throws Exception {
+        FreeStyleProject project = j.createFreeStyleProject("p");
+        project.getBuildersList().add(new MockBuilder(Result.ABORTED));
+        project.getPublishersList().add(new CordellWalkerRecorder());
+
+        FreeStyleBuild build = j.buildAndAssertStatus(Result.ABORTED, project);
+
+        assertFactIn(Result.ABORTED, build);
     }
 
     @Test

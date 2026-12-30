@@ -23,7 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class FactGeneratorTest {
 
-    private static final int EXPECTED_FACT_COUNT = 102;
+    private static final int EXPECTED_FACT_COUNT = 108;
 
     private FactGenerator generator;
 
@@ -206,10 +206,7 @@ class FactGeneratorTest {
         }
         assertNull(props.getProperty("fact." + EXPECTED_FACT_COUNT), fileName + " has facts beyond fact.count");
         for (String key : props.stringPropertyNames()) {
-            assertFalse(
-                    key.endsWith(".mood"),
-                    fileName + " tags " + key + "; facts for a result are listed in " + FactGenerator.SUCCESS_FILE
-                            + " and " + FactGenerator.FAILURE_FILE);
+            assertFalse(key.endsWith(".mood"), fileName + " tags " + key + "; use the result files instead");
         }
     }
 
@@ -218,7 +215,13 @@ class FactGeneratorTest {
      * key is loaded.
      */
     @ParameterizedTest
-    @ValueSource(strings = {FactGenerator.SUCCESS_FILE, FactGenerator.FAILURE_FILE})
+    @ValueSource(
+            strings = {
+                FactGenerator.SUCCESS_FILE,
+                FactGenerator.FAILURE_FILE,
+                FactGenerator.UNSTABLE_FILE,
+                FactGenerator.ABORTED_FILE
+            })
     void everyListedFactExists(String fileName) throws IOException {
         Properties english = new Properties();
         try (InputStream in = FactGenerator.class.getResourceAsStream("FactGenerator.properties")) {
@@ -253,27 +256,36 @@ class FactGeneratorTest {
     }
 
     @Test
-    void successAndFailureHaveTheirOwnFacts() {
-        List<Integer> success = FactGenerator.factsFor(Result.SUCCESS);
-        List<Integer> failure = FactGenerator.factsFor(Result.FAILURE);
-        // Enough facts that builds of either result get some variety.
-        assertTrue(success.size() >= 10, "success facts: " + success);
-        assertTrue(failure.size() >= 10, "failure facts: " + failure);
-        Set<Integer> both = new HashSet<>(success);
-        both.retainAll(failure);
-        assertTrue(both.isEmpty(), "facts listed for both results: " + both);
-        assertTrue(success.contains(7), "fact.7 (writes code that optimizes itself) is a success fact");
-        assertTrue(failure.contains(44), "fact.44 (a bug flees screaming) is a failure fact");
+    void everyListedResultHasItsOwnFacts() {
+        Set<Integer> seen = new HashSet<>();
+        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE, Result.UNSTABLE, Result.ABORTED}) {
+            List<Integer> facts = FactGenerator.factsFor(result);
+            // Enough facts that builds of any of these results get some variety.
+            assertTrue(facts.size() >= 10, result + " facts: " + facts);
+            for (int index : facts) {
+                assertTrue(seen.add(index), "fact." + index + " is a " + result + " fact listed for two results");
+            }
+        }
+        assertTrue(FactGenerator.factsFor(Result.SUCCESS).contains(7), "fact.7 (code that optimizes itself)");
+        assertTrue(FactGenerator.factsFor(Result.FAILURE).contains(44), "fact.44 (a bug flees screaming)");
+        assertTrue(FactGenerator.factsFor(Result.UNSTABLE).contains(102), "fact.102 (tests are afraid of Chuck)");
+        assertTrue(FactGenerator.factsFor(Result.ABORTED).contains(105), "fact.105 (builds abort themselves)");
     }
 
     @Test
-    void successAndFailureUseTheirOwnFiles() {
+    void everyListedResultUsesItsOwnFile() {
         assertEquals(
                 FactGenerator.listedFacts(FactGenerator.SUCCESS_FILE, EXPECTED_FACT_COUNT),
                 FactGenerator.factsFor(Result.SUCCESS));
         assertEquals(
                 FactGenerator.listedFacts(FactGenerator.FAILURE_FILE, EXPECTED_FACT_COUNT),
                 FactGenerator.factsFor(Result.FAILURE));
+        assertEquals(
+                FactGenerator.listedFacts(FactGenerator.UNSTABLE_FILE, EXPECTED_FACT_COUNT),
+                FactGenerator.factsFor(Result.UNSTABLE));
+        assertEquals(
+                FactGenerator.listedFacts(FactGenerator.ABORTED_FILE, EXPECTED_FACT_COUNT),
+                FactGenerator.factsFor(Result.ABORTED));
     }
 
     @Test
@@ -281,15 +293,14 @@ class FactGeneratorTest {
         assertEquals(FactGenerator.factsFor(Result.SUCCESS), FactGenerator.factsFor(null));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"UNSTABLE", "ABORTED", "NOT_BUILT"})
-    void otherResultsPickAnyFact(String name) {
-        assertEquals(List.of(), FactGenerator.factsFor(Result.fromString(name)));
+    @Test
+    void aResultWithoutItsOwnFactsPicksAnyFact() {
+        assertEquals(List.of(), FactGenerator.factsFor(Result.NOT_BUILT));
     }
 
     @Test
     void randomIndexPicksOnlyFactsThatMatchTheResult() {
-        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE, null}) {
+        for (Result result : new Result[] {Result.SUCCESS, Result.FAILURE, Result.UNSTABLE, Result.ABORTED, null}) {
             List<Integer> pool = FactGenerator.factsFor(result);
             for (int i = 0; i < 1000; i++) {
                 int index = generator.randomIndex(result);
@@ -299,17 +310,19 @@ class FactGeneratorTest {
     }
 
     @Test
-    void randomIndexForAnUnstableBuildCanPickAnUnlistedFact() {
+    void randomIndexForANotBuiltBuildCanPickAnUnlistedFact() {
         Set<Integer> listed = new HashSet<>(FactGenerator.factsFor(Result.SUCCESS));
         listed.addAll(FactGenerator.factsFor(Result.FAILURE));
+        listed.addAll(FactGenerator.factsFor(Result.UNSTABLE));
+        listed.addAll(FactGenerator.factsFor(Result.ABORTED));
         for (int i = 0; i < 100000; i++) {
-            int index = generator.randomIndex(Result.UNSTABLE);
+            int index = generator.randomIndex(Result.NOT_BUILT);
             assertTrue(index >= 0 && index < EXPECTED_FACT_COUNT);
             if (!listed.contains(index)) {
                 return;
             }
         }
-        fail("an unstable build should pick from all the facts");
+        fail("a build that was not built should pick from all the facts");
     }
 
     @Test
