@@ -43,7 +43,7 @@ Use the `/add-translation <language>` skill to automate this entire workflow, in
 
 **Manual steps:**
 1. Create `src/main/resources/hudson/plugins/chucknorris/FactGenerator_XX.properties` (XX = locale code)
-2. Include `fact.count=102` and keys `fact.0` through `fact.101` with Unicode-escaped diacritics
+2. Include `fact.count=108` and keys `fact.0` through `fact.107` with Unicode-escaped diacritics
 3. Verify translation quality via Google Translate back-translation (use `.claude/skills/add-translation/scripts/back_translate.py`) — Claude's own back-translation has blind spots since the same model can make consistent errors in both directions
 4. Add a test in `FactGeneratorTest` verifying the new locale differs from English
 5. Update the Localization section in `README.md`
